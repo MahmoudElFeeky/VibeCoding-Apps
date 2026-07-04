@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Sort Lab - Day 1</title>
+    <!-- Google Fonts Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.35);
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --sidebar-width: 320px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+        }
+
+        /* App Layout */
+        .app-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar styling (Glassmorphism) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-container h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-container p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        select,
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        select:focus,
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        /* Range Sliders */
+        .slider-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--primary);
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Main Visualization Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: 100%;
+        }
+
+        /* Main View Card */
+        .visualizer-card {
+            flex: 1;
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .visualizer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-badge {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* The Bars Visualization Area */
+        .bars-container {
+            flex: 1;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .bar {
+            background: linear-gradient(to top, var(--primary) 30%, #60a5fa 100%);
+            border-radius: 4px 4px 0 0;
+            width: 100%;
+            transition: height 0.05s ease-out, background-color 0.1s ease;
+            position: relative;
+        }
+
+        .bar.comparing {
+            background: linear-gradient(to top, var(--accent-red) 30%, #f87171 100%) !important;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+        }
+
+        .bar.swapping {
+            background: linear-gradient(to top, var(--accent-green) 30%, #34d399 100%) !important;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .bar.pivot {
+            background: linear-gradient(to top, var(--accent-purple) 30%, #c084fc 100%) !important;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+        }
+
+        .bar.sorted {
+            background: linear-gradient(to top, #06b6d4 30%, #22d3ee 100%) !important;
+        }
+
+        /* Footer Stats inside Visualizer */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Benchmark comparisons card (Horizontal layout at the bottom) */
+        .benchmark-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .benchmark-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .bench-item {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bench-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .bench-time {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Color legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Custom array modal/input styling */
+        .custom-array-input {
+            position: relative;
+        }
+
+        .custom-array-input span {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar controls -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <h1>VibeCoding</h1>
+                <p>Day 1: Sorting Playground</p>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color);">
+
+            <div class="control-group">
+                <div class="section-title">
+                    <span>⚙️</span> Algorithm Settings
+                </div>
+                <label for="algorithm-select">Choose Algorithm</label>
+                <select id="algorithm-select">
+                    <option value="quicksort_lomu">QuickSort (Lomuto Partition)</option>
+                    <option value="quicksort_median">QuickSort (Median-of-Three)</option>
+                    <option value="mergesort">MergeSort</option>
+                    <option value="heapsort">HeapSort</option>
+                </select>
+            </div>
+
+            <div class="control-group slider-container">
+                <div class="slider-header">
+                    <label>Array Size</label>
+                    <span id="size-val">50</span>
+                </div>
+                <input type="range" id="array-size" min="10" max="150" value="50">
+            </div>
+
+            <div class="control-group slider-container">
+                <div class="slider-header">
+                    <label>Delay (Speed)</label>
+                    <span id="delay-val">30 ms</span>
+                </div>
+                <input type="range" id="sort-delay" min="1" max="500" value="30">
+            </div>
+
+            <div class="control-group">
+                <div class="section-title">
+                    <span>📥</span> Input Configurations
+                </div>
+                <div class="slider-container" style="margin-bottom: 0.5rem;">
+                    <label>Preset Generators</label>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem; margin-top:0.35rem;">
+                        <button class="btn btn-secondary" id="gen-random"
+                            style="padding:0.5rem; font-size:0.8rem;">Random</button>
+                        <button class="btn btn-secondary" id="gen-sorted"
+                            style="padding:0.5rem; font-size:0.8rem;">Already Sorted</button>
+                        <button class="btn btn-secondary" id="gen-reversed"
+                            style="padding:0.5rem; font-size:0.8rem;">Reversed</button>
+                        <button class="btn btn-secondary" id="gen-duplicates"
+                            style="padding:0.5rem; font-size:0.8rem;">Many Duplicates</button>
+                    </div>
+                </div>
+
+                <div class="custom-array-input">
+                    <label for="custom-arr-data">Or Enter Custom Numbers</label>
+                    <input type="text" id="custom-arr-data" placeholder="e.g., 23, 45, 12, 8, 99, 5"
+                        style="margin-top:0.35rem;">
+                    <button class="btn btn-secondary" id="apply-custom"
+                        style="padding:0.5rem; font-size:0.8rem; margin-top:0.5rem;">Apply Custom Array</button>
+                </div>
+            </div>
+
+            <div style="flex:1;"></div> <!-- Spacer -->
+
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                <button class="btn btn-primary" id="btn-visual-sort">
+                    <span>▶️</span> Run Visualization
+                </button>
+                <button class="btn btn-accent" id="btn-api-sort">
+                    <span>⚡</span> Sort on Server (API)
+                </button>
+                <button class="btn btn-secondary" id="btn-reset">
+                    <span>🔄</span> Reset State
+                </button>
+            </div>
+        </aside>
+
+        <!-- Workspace -->
+        <main class="workspace">
+
+            <!-- Visualizer Card -->
+            <div class="visualizer-card">
+                <div class="visualizer-header">
+                    <h2 style="font-family:'Outfit'; font-weight:700;" id="visualizer-title">Visualization Workspace
+                    </h2>
+                    <span class="status-badge" id="status-badge">Idle</span>
+                </div>
+
+                <!-- Color Legend -->
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--primary);"></div>
+                        <span>Unsorted</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--accent-red);"></div>
+                        <span>Comparing</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--accent-green);"></div>
+                        <span>Swapping / Moving</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: var(--accent-purple);"></div>
+                        <span>Pivot</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #06b6d4;"></div>
+                        <span>Sorted</span>
+                    </div>
+                </div>
+
+                <!-- Bars Area -->
+                <div class="bars-container" id="bars-container">
+                    <!-- Bars are injected dynamically via JavaScript -->
+                </div>
+
+                <!-- Real-time metrics -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-comparisons">0</div>
+                        <div class="stat-label">Comparisons</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-swaps">0</div>
+                        <div class="stat-label">Swaps / Writes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-time">0 ms</div>
+                        <div class="stat-label">Elapsed Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-val" id="stat-server">--</div>
+                        <div class="stat-label">Server Response</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Server Benchmarks Card -->
+            <div class="benchmark-card">
+                <h3 style="font-family:'Outfit'; font-weight:600; font-size:1.1rem; margin-bottom:0.25rem;">Server API
+                    Benchmarks</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted);">Runs the current array on Python backend through
+                    different QuickSort optimizations.</p>
+
+                <div class="benchmark-grid">
+                    <div class="bench-item">
+                        <div class="bench-name">Simple Recursive</div>
+                        <div class="bench-time" id="bench-rec-simple">--</div>
+                    </div>
+                    <div class="bench-item">
+                        <div class="bench-name">In-place Lomuto</div>
+                        <div class="bench-time" id="bench-rec-inplace">--</div>
+                    </div>
+                    <div class="bench-item">
+                        <div class="bench-name">Optimized (Median-3)</div>
+                        <div class="bench-time" id="bench-optimized">--</div>
+                    </div>
+                    <div class="bench-item">
+                        <div class="bench-name">Iterative (In-place)</div>
+                        <div class="bench-time" id="bench-iterative">--</div>
+                    </div>
+                    <div class="bench-item">
+                        <div class="bench-name">Parallel (Processes)</div>
+                        <div class="bench-time" id="bench-parallel">--</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- UI Logic & Visualizer Script -->
+    <script>
+        let currentArray = [];
+        let isSorting = false;
+        let stopSortingRequested = false;
+
+        // Stats
+        let comparisonCount = 0;
+        let swapCount = 0;
+        let startTime = 0;
+        let animationTimer = null;
+
+        // DOM Elements
+        const barsContainer = document.getElementById('bars-container');
+        const sizeSlider = document.getElementById('array-size');
+        const sizeVal = document.getElementById('size-val');
+        const delaySlider = document.getElementById('sort-delay');
+        const delayVal = document.getElementById('delay-val');
+        const algSelect = document.getElementById('algorithm-select');
+        const statusBadge = document.getElementById('status-badge');
+
+        const statComparisons = document.getElementById('stat-comparisons');
+        const statSwaps = document.getElementById('stat-swaps');
+        const statTime = document.getElementById('stat-time');
+        const statServer = document.getElementById('stat-server');
+
+        const customArrInput = document.getElementById('custom-arr-data');
+        const btnApplyCustom = document.getElementById('apply-custom');
+
+        const btnVisualSort = document.getElementById('btn-visual-sort');
+        const btnApiSort = document.getElementById('btn-api-sort');
+        const btnReset = document.getElementById('btn-reset');
+
+        const presets = {
+            random: document.getElementById('gen-random'),
+            sorted: document.getElementById('gen-sorted'),
+            reversed: document.getElementById('gen-reversed'),
+            duplicates: document.getElementById('gen-duplicates')
+        };
+
+        // Initialize App
+        function init() {
+            generateArray('random');
+
+            // Event Listeners
+            sizeSlider.addEventListener('input', (e) => {
+                sizeVal.textContent = e.target.value;
+                generateArray('random');
+            });
+
+            delaySlider.addEventListener('input', (e) => {
+                delayVal.textContent = e.target.value + ' ms';
+            });
+
+            presets.random.addEventListener('click', () => generateArray('random'));
+            presets.sorted.addEventListener('click', () => generateArray('sorted'));
+            presets.reversed.addEventListener('click', () => generateArray('reversed'));
+            presets.duplicates.addEventListener('click', () => generateArray('duplicates'));
+
+            btnApplyCustom.addEventListener('click', applyCustomArray);
+
+            btnVisualSort.addEventListener('click', startVisualSorting);
+            btnApiSort.addEventListener('click', runServerBenchmarks);
+            btnReset.addEventListener('click', resetState);
+        }
+
+        // Sleep utility function for animations
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Generate dataset based on type
+        function generateArray(type) {
+            if (isSorting) return;
+
+            const size = parseInt(sizeSlider.value);
+            currentArray = [];
+
+            if (type === 'random') {
+                for (let i = 0; i < size; i++) {
+                    currentArray.push(Math.floor(Math.random() * 200) + 10);
+                }
+            } else if (type === 'sorted') {
+                for (let i = 0; i < size; i++) {
+                    currentArray.push(Math.floor((i / size) * 200) + 10);
+                }
+            } else if (type === 'reversed') {
+                for (let i = size; i > 0; i--) {
+                    currentArray.push(Math.floor((i / size) * 200) + 10);
+                }
+            } else if (type === 'duplicates') {
+                const choices = [30, 70, 110, 150, 190];
+                for (let i = 0; i < size; i++) {
+                    currentArray.push(choices[Math.floor(Math.random() * choices.length)]);
+                }
+            }
+
+            customArrInput.value = currentArray.join(', ');
+            renderBars();
+            resetMetrics();
+        }
+
+        // Apply numbers from textbox
+        function applyCustomArray() {
+            if (isSorting) return;
+            const val = customArrInput.value;
+            const parsed = val.split(',')
+                .map(x => parseFloat(x.trim()))
+                .filter(x => !isNaN(x));
+
+            if (parsed.length > 0) {
+                currentArray = parsed;
+                sizeSlider.value = Math.min(Math.max(parsed.length, 10), 150);
+                sizeVal.textContent = parsed.length;
+                renderBars();
+                resetMetrics();
+            } else {
+                alert("Please enter valid comma-separated numbers.");
+            }
+        }
+
+        // Draw bars to represents values
+        function renderBars() {
+            barsContainer.innerHTML = '';
+            const maxVal = Math.max(...currentArray);
+
+            currentArray.forEach((val, idx) => {
+                const bar = document.createElement('div');
+                bar.classList.add('bar');
+                bar.id = `bar-${idx}`;
+
+                // Height calculation relative to container
+                const percentage = (val / maxVal) * 100;
+                bar.style.height = `${percentage}%`;
+
+                // Show values if list size is small
+                if (currentArray.length <= 25) {
+                    bar.style.display = 'flex';
+                    bar.style.alignItems = 'flex-start';
+                    bar.style.justifyContent = 'center';
+                    bar.style.color = '#fff';
+                    bar.style.fontSize = '10px';
+                    bar.style.paddingTop = '5px';
+                    bar.innerHTML = `<span style="transform: rotate(90deg); display: inline-block; margin-top: 5px;">${val}</span>`;
+                }
+
+                barsContainer.appendChild(bar);
+            });
+        }
+
+        // Reset metrics
+        function resetMetrics() {
+            comparisonCount = 0;
+            swapCount = 0;
+            statComparisons.textContent = '0';
+            statSwaps.textContent = '0';
+            statTime.textContent = '0 ms';
+            statServer.textContent = '--';
+            statusBadge.textContent = 'Idle';
+            statusBadge.className = 'status-badge';
+        }
+
+        function resetState() {
+            if (isSorting) {
+                stopSortingRequested = true;
+            } else {
+                generateArray('random');
+            }
+        }
+
+        // Set styling states for bars
+        function markBar(idx, state) {
+            const bar = document.getElementById(`bar-${idx}`);
+            if (bar) {
+                bar.className = 'bar';
+                if (state) bar.classList.add(state);
+            }
+        }
+
+        // Swap helper with visual delay
+        async function swapVisual(i, j) {
+            if (i === j) return;
+
+            markBar(i, 'swapping');
+            markBar(j, 'swapping');
+            swapCount++;
+            statSwaps.textContent = swapCount;
+
+            // Swap values
+            let temp = currentArray[i];
+            currentArray[i] = currentArray[j];
+            currentArray[j] = temp;
+
+            // Redraw bars
+            const maxVal = Math.max(...currentArray);
+
+            const barI = document.getElementById(`bar-${i}`);
+            const barJ = document.getElementById(`bar-${j}`);
+
+            if (barI && barJ) {
+                barI.style.height = `${(currentArray[i] / maxVal) * 100}%`;
+                barJ.style.height = `${(currentArray[j] / maxVal) * 100}%`;
+
+                if (currentArray.length <= 25) {
+                    barI.innerHTML = `<span style="transform: rotate(90deg); display: inline-block; margin-top: 5px;">${currentArray[i]}</span>`;
+                    barJ.innerHTML = `<span style="transform: rotate(90deg); display: inline-block; margin-top: 5px;">${currentArray[j]}</span>`;
+                }
+            }
+
+            await sleep(parseInt(delaySlider.value));
+
+            markBar(i, null);
+            markBar(j, null);
+        }
+
+        async function writeVisual(idx, value) {
+            markBar(idx, 'swapping');
+            swapCount++;
+            statSwaps.textContent = swapCount;
+
+            currentArray[idx] = value;
+            const maxVal = Math.max(...currentArray);
+            const bar = document.getElementById(`bar-${idx}`);
+            if (bar) {
+                bar.style.height = `${(value / maxVal) * 100}%`;
+                if (currentArray.length <= 25) {
+                    bar.innerHTML = `<span style="transform: rotate(90deg); display: inline-block; margin-top: 5px;">${value}</span>`;
+                }
+            }
+
+            await sleep(parseInt(delaySlider.value));
+            markBar(idx, null);
+        }
+
+        async function compareVisual(i, j) {
+            markBar(i, 'comparing');
+            markBar(j, 'comparing');
+            comparisonCount++;
+            statComparisons.textContent = comparisonCount;
+
+            updateTime();
+            await sleep(parseInt(delaySlider.value));
+
+            markBar(i, null);
+            markBar(j, null);
+
+            return currentArray[i] - currentArray[j];
+        }
+
+        function updateTime() {
+            const elapsed = Date.now() - startTime;
+            statTime.textContent = `${elapsed} ms`;
+        }
+
+        // Start sorting visualization
+        async function startVisualSorting() {
+            if (isSorting) return;
+
+            isSorting = true;
+            stopSortingRequested = false;
+            btnVisualSort.disabled = true;
+            btnApiSort.disabled = true;
+            btnReset.disabled = false;
+            btnReset.innerHTML = '<span>🛑</span> Stop Sort';
+
+            sizeSlider.disabled = true;
+
+            resetMetrics();
+            startTime = Date.now();
+            statusBadge.textContent = 'Sorting...';
+            statusBadge.style.background = 'rgba(168, 85, 247, 0.1)';
+            statusBadge.style.color = 'var(--accent-purple)';
+            statusBadge.style.borderColor = 'rgba(168, 85, 247, 0.2)';
+
+            const alg = algSelect.value;
+
+            try {
+                if (alg === 'quicksort_lomu') {
+                    await runQuickSortLomuto(0, currentArray.length - 1);
+                } else if (alg === 'quicksort_median') {
+                    await runQuickSortMedian(0, currentArray.length - 1);
+                } else if (alg === 'mergesort') {
+                    await runMergeSort(0, currentArray.length - 1);
+                } else if (alg === 'heapsort') {
+                    await runHeapSort();
+                }
+
+                if (!stopSortingRequested) {
+                    // Mark all as sorted
+                    for (let i = 0; i < currentArray.length; i++) {
+                        markBar(i, 'sorted');
+                    }
+                    statusBadge.textContent = 'Completed';
+                    statusBadge.style.background = 'rgba(16, 185, 129, 0.1)';
+                    statusBadge.style.color = 'var(--accent-green)';
+                    statusBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                } else {
+                    statusBadge.textContent = 'Stopped';
+                    statusBadge.style.background = 'rgba(239, 68, 68, 0.1)';
+                    statusBadge.style.color = 'var(--accent-red)';
+                    statusBadge.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                }
+            } catch (err) {
+                console.error(err);
+                statusBadge.textContent = 'Error';
+            } finally {
+                isSorting = false;
+                stopSortingRequested = false;
+                btnVisualSort.disabled = false;
+                btnApiSort.disabled = false;
+                btnReset.disabled = false;
+                btnReset.innerHTML = '<span>🔄</span> Reset State';
+                sizeSlider.disabled = false;
+                updateTime();
+            }
+        }
+
+        // ------------------ Visual Sorting Algorithms ------------------
+
+        // QuickSort (Lomuto) Visual
+        async function runQuickSortLomuto(low, high) {
+            if (stopSortingRequested) return;
+            if (low < high) {
+                let pIdx = await partitionLomuto(low, high);
+                await runQuickSortLomuto(low, pIdx - 1);
+                await runQuickSortLomuto(pIdx + 1, high);
+            }
+        }
+
+        async function partitionLomuto(low, high) {
+            let pivotVal = currentArray[high];
+            markBar(high, 'pivot');
+
+            let i = low - 1;
+            for (let j = low; j < high; j++) {
+                if (stopSortingRequested) return;
+
+                let cmp = await compareVisual(j, high); // comparing bar j with pivot at high
+                if (cmp <= 0) {
+                    i++;
+                    await swapVisual(i, j);
+                }
+            }
+            if (stopSortingRequested) return;
+            await swapVisual(i + 1, high);
+            markBar(high, null);
+            return i + 1;
+        }
+
+        // QuickSort (Median of Three) Visual
+        async function runQuickSortMedian(low, high) {
+            if (stopSortingRequested) return;
+            if (low < high) {
+                // For small partitions we could do insertion sort, but for visual we'll stick to quicksort partition
+                let pIdx = await partitionMedian(low, high);
+                await runQuickSortMedian(low, pIdx - 1);
+                await runQuickSortMedian(pIdx + 1, high);
+            }
+        }
+
+        async function partitionMedian(low, high) {
+            if (high - low >= 2) {
+                let mid = Math.floor((low + high) / 2);
+
+                // Compare and sort low, mid, high
+                if (await compareVisual(low, mid) > 0) await swapVisual(low, mid);
+                if (await compareVisual(low, high) > 0) await swapVisual(low, high);
+                if (await compareVisual(mid, high) > 0) await swapVisual(mid, high);
+
+                // Pivot is mid, swap to high-1 position for standard partitioning
+                await swapVisual(mid, high - 1);
+            }
+
+            // lomuto partition with pivot at high-1 or high
+            let pivotIdx = (high - low >= 2) ? high - 1 : high;
+            let pivotVal = currentArray[pivotIdx];
+            markBar(pivotIdx, 'pivot');
+
+            let i = low - 1;
+            let limit = (high - low >= 2) ? high - 1 : high;
+
+            for (let j = low; j < limit; j++) {
+                if (stopSortingRequested) return;
+                let cmp = await compareVisual(j, pivotIdx);
+                if (cmp <= 0) {
+                    i++;
+                    await swapVisual(i, j);
+                }
+            }
+
+            if (stopSortingRequested) return;
+            await swapVisual(i + 1, pivotIdx);
+            markBar(pivotIdx, null);
+            return i + 1;
+        }
+
+        // MergeSort Visual
+        async function runMergeSort(low, high) {
+            if (stopSortingRequested) return;
+            if (low < high) {
+                let mid = Math.floor((low + high) / 2);
+                await runMergeSort(low, mid);
+                await runMergeSort(mid + 1, high);
+                await merge(low, mid, high);
+            }
+        }
+
+        async function merge(low, mid, high) {
+            let left = currentArray.slice(low, mid + 1);
+            let right = currentArray.slice(mid + 1, high + 1);
+            let i = 0, j = 0, k = low;
+
+            while (i < left.length && j < right.length) {
+                if (stopSortingRequested) return;
+
+                // Visualize comparison
+                markBar(low + i, 'comparing');
+                markBar(mid + 1 + j, 'comparing');
+                comparisonCount++;
+                statComparisons.textContent = comparisonCount;
+                await sleep(parseInt(delaySlider.value));
+                markBar(low + i, null);
+                markBar(mid + 1 + j, null);
+
+                if (left[i] <= right[j]) {
+                    await writeVisual(k, left[i]);
+                    i++;
+                } else {
+                    await writeVisual(k, right[j]);
+                    j++;
+                }
+                k++;
+            }
+
+            while (i < left.length) {
+                if (stopSortingRequested) return;
+                await writeVisual(k, left[i]);
+                i++;
+                k++;
+            }
+
+            while (j < right.length) {
+                if (stopSortingRequested) return;
+                await writeVisual(k, right[j]);
+                j++;
+                k++;
+            }
+        }
+
+        // HeapSort Visual
+        async function runHeapSort() {
+            let n = currentArray.length;
+            for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+                if (stopSortingRequested) return;
+                await heapifyVisual(n, i);
+            }
+            for (let i = n - 1; i > 0; i--) {
+                if (stopSortingRequested) return;
+                await swapVisual(0, i);
+                markBar(i, 'sorted'); // Visually freeze sorted element at the end
+                await heapifyVisual(i, 0);
+            }
+        }
+
+        async function heapifyVisual(n, i) {
+            if (stopSortingRequested) return;
+            let largest = i;
+            let l = 2 * i + 1;
+            let r = 2 * i + 2;
+
+            if (l < n) {
+                let cmp = await compareVisual(l, largest);
+                if (cmp > 0) largest = l;
+            }
+
+            if (r < n) {
+                let cmp = await compareVisual(r, largest);
+                if (cmp > 0) largest = r;
+            }
+
+            if (largest !== i) {
+                await swapVisual(i, largest);
+                await heapifyVisual(n, largest);
+            }
+        }
+
+        // ------------------ Python Server API Sorting & Benchmarks ------------------
+
+        async function runServerBenchmarks() {
+            if (isSorting) return;
+
+            btnVisualSort.disabled = true;
+            btnApiSort.disabled = true;
+            statusBadge.textContent = 'Running API Sort...';
+
+            const algMapping = {
+                "quicksort_rec-simple": "quicksort_recursive_simple",
+                "quicksort_rec-inplace": "quicksort_recursive",
+                "quicksort_optimized": "quicksort_optimized",
+                "quicksort_iterative": "quicksort_iterative",
+                "quicksort_parallel": "quicksort_parallel"
+            };
+
+            // Clear times in grid
+            document.getElementById('bench-rec-simple').textContent = 'Waiting...';
+            document.getElementById('bench-rec-inplace').textContent = 'Waiting...';
+            document.getElementById('bench-optimized').textContent = 'Waiting...';
+            document.getElementById('bench-iterative').textContent = 'Waiting...';
+            document.getElementById('bench-parallel').textContent = 'Waiting...';
+
+            // We run each quicksort API variant one by one
+            for (const [key, apiName] of Object.entries(algMapping)) {
+                const domId = `bench-${key.replace('quicksort_', '')}`;
+                try {
+                    const response = await fetch('/api/sort', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            array: currentArray,
+                            algorithm: apiName
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        document.getElementById(domId).textContent = `${result.execution_time_ms.toFixed(3)} ms`;
+                        if (apiName === 'quicksort_optimized') {
+                            // Update server latency in main stats card
+                            statServer.textContent = `${result.execution_time_ms.toFixed(2)} ms`;
+                        }
+                    } else {
+                        document.getElementById(domId).textContent = result.error.includes("Recursion") ? "Rec Limit" : "Error";
+                    }
+                } catch (e) {
+                    console.error("Error running API benchmark for " + apiName + ":", e);
+                    const el = document.getElementById(domId);
+                    if (el) el.textContent = "Offline";
+                }
+            }
+
+            statusBadge.textContent = 'API Sort Done';
+            btnVisualSort.disabled = false;
+            btnApiSort.disabled = false;
+        }
+
+        // Run application
+        window.onload = init;
+    </script>
+</body>
+
+</html>
